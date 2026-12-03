@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b2630">
+  <title>MD3-1 | Bản đồ kiểm soát tiến độ móng</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/cn82/styles.css">
+</head>
+<body>
+  <!-- Loading Overlay -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="spinner-container">
+      <div class="spinner"></div>
+      <p>Đang tải dữ liệu tiến độ sát sao...</p>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <div class="brand"><span class="brand-code">MD3-1</span><div><strong>BẢN ĐỒ KIỂM SOÁT TIẾN ĐỘ MÓNG BF2</strong><small>Baseline nhà thầu 09/07/2026</small></div></div>
+    <div class="actions">
+      <span class="saved">Cập nhật: <b id="savedAt">chưa có</b></span>
+      <label class="button secondary">Nhập dữ liệu<input type="file" id="importFile" accept="application/json"></label>
+      <button class="button secondary" id="exportBtn">Xuất báo cáo</button>
+      <button class="button primary" id="todayBtn">Về hôm nay</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="briefing">
+      <div class="brief-copy"><span class="eyebrow">EXECUTIVE CONTROL VIEW</span><h1>Cập nhật tiến độ móng.</h1><p>Dự báo được tính từ khối lượng hoàn thành, thời gian đã sử dụng và năng suất thực tế của từng nhóm móng.</p></div>
+      <div class="status-summary">
+        <article class="summary green"><i></i><div><strong id="greenCount">0</strong><span>Đúng kế hoạch</span></div></article>
+        <article class="summary yellow"><i></i><div><strong id="yellowCount">0</strong><span>Cần chú ý</span></div></article>
+        <article class="summary red"><i></i><div><strong id="redCount">0</strong><span>Đang trễ</span></div></article>
+        <article class="summary under"><i></i><div><strong id="underPlanCount">0</strong><span>Đã làm nhưng hụt KH</span></div></article>
+        <article class="summary neutral"><div><strong id="forecastDelay">—</strong><span>Dự báo trễ bình quân</span></div></article>
+      </div>
+      <div class="control-date"><span>Ngày kiểm soát</span><input type="date" id="controlDate"><small>Thay đổi ngày để xem trạng thái tại một thời điểm</small></div>
+    </section>
+
+    <section class="control-grid">
+      <article class="map-card">
+        <div class="section-head">
+          <div><span class="eyebrow">01 · MẶT BẰNG TƯƠNG TÁC</span><h2>Trạng thái theo từng nhóm móng</h2></div>
+          <div class="legend"><span><i class="green"></i>Bám KH / đúng hạn</span><span><i class="yellow"></i>Hụt 5–15đ% hoặc trễ ≤2 ngày</span><span><i class="red"></i>Hụt &gt;15đ% hoặc trễ &gt;2 ngày</span></div>
+        </div>
+        <div class="map-toolbar">
+          <div class="zone-tabs" id="zoneTabs"><button class="active" data-zone-filter="all">Toàn bộ</button><button data-zone-filter="Z1">Đợt 1</button><button data-zone-filter="Z2">Đợt 2</button><button data-zone-filter="Z3">Đợt 3</button><button data-zone-filter="Z4">Đợt 4</button></div>
+          <div class="map-hint">Bấm vào điểm tròn hoặc vùng màu để xem chi tiết</div>
+        </div>
+        <div class="plan-stage" id="planStage">
+          <button class="zone-shape zone-3" data-zone="Z3" aria-label="Đợt 3"></button>
+          <button class="zone-shape zone-4" data-zone="Z4" aria-label="Đợt 4"></button>
+          <button class="zone-shape zone-1" data-zone="Z1" aria-label="Đợt 1"></button>
+          <button class="zone-shape zone-2" data-zone="Z2" aria-label="Đợt 2"></button>
+          <div id="foundationMarkers"></div>
+        </div>
+        <footer class="map-footer"><span><b>Nguồn:</b> MD3-1-TIẾN ĐỘ THI CÔNG BF2 (09.07.26)</span><span id="mapStatus">19 nhóm móng đang được giám sát</span></footer>
+      </article>
+
+      <aside class="detail-card" id="detailCard">
+        <div class="empty-state" id="emptyState"><span class="radar"></span><h2>Chọn một móng trên bản đồ</h2><p>Thông tin kế hoạch, dự báo và độ lệch sẽ xuất hiện tại đây.</p></div>
+        <div class="detail-content hidden" id="detailContent">
+          <div class="detail-header"><div><span class="eyebrow" id="detailZone">ĐỢT 1</span><h2 id="detailName">Móng</h2></div><span class="large-status" id="detailStatus">—</span></div>
+          <div class="date-compare"><div><span>Kế hoạch nhà thầu</span><strong id="detailPlan">—</strong></div><i>→</i><div><span>Dự báo từ năng suất</span><strong id="detailForecast">Chưa đủ dữ liệu</strong></div></div>
+          <div class="variance"><span>Độ lệch so với kế hoạch</span><strong id="detailVariance">—</strong><small id="detailMessage">—</small></div>
+          <div class="forecast-metrics">
+            <div><span>KH đến ngày kiểm soát</span><strong id="plannedProgress">0%</strong></div>
+            <div><span>Khối lượng thực hiện</span><strong id="actualProgress">0%</strong></div>
+            <div><span>Năng suất thực tế</span><strong id="actualRate">—</strong></div>
+            <div><span>SPI khối lượng</span><strong id="spiValue">—</strong></div>
+            <div><span>Chênh lệch thực tế / KH</span><strong id="progressGap">—</strong></div>
+            <div><span>Nhịp cần đạt để bù KH</span><strong id="requiredRate">—</strong></div>
+          </div>
+          <form id="updateForm">
+            <input type="hidden" id="detailId">
+            <label>Trạng thái thi công<select id="stageInput"><option value="not-started">Chưa triển khai</option><option value="in-progress">Đang thi công</option><option value="done">Đã hoàn thành bê tông móng</option></select></label>
+            <label>Ngày bắt đầu ghi nhận<input type="date" id="startInput"></label>
+            <div class="quantity-grid">
+              <label>Tổng khối lượng<input type="number" id="totalQtyInput" min="0.01" step="0.01" required></label>
+              <label>Đã thực hiện<input type="number" id="doneQtyInput" min="0" step="0.01" required></label>
+              <label>Đơn vị<input type="text" id="unitInput" maxlength="12" placeholder="%, m³, tấn..."></label>
+            </div>
+            <div class="calculated-progress"><span>Tỷ lệ hoàn thành tự động</span><strong id="progressOutput">0%</strong></div>
+            <label>Ghi chú hiện trường<textarea id="noteInput" rows="3" placeholder="Ví dụ: thiếu mặt bằng, đang chờ nghiệm thu..."></textarea></label>
+            <button class="button primary full" type="submit">Lưu khối lượng & chạy dự báo</button>
+          </form>
+          <div class="history-note" id="historyNote">Chưa có lịch sử cập nhật khối lượng.</div>
+          <div class="rule-note"><b>Mô hình cảnh báo kép</b><span>So sánh khối lượng thực hiện với khối lượng phải đạt tại ngày kiểm soát, đồng thời dự báo ngày hoàn thành từ năng suất. Xanh: hụt dưới 5 điểm % và đúng hạn · Vàng: hụt 5–15 điểm % hoặc trễ ≤2 ngày · Đỏ: hụt trên 15 điểm % hoặc trễ &gt;2 ngày.</span></div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="lower-grid">
+      <article class="panel zone-overview">
+        <div class="section-head"><div><span class="eyebrow">02 · TỔNG QUAN 4 ĐỢT</span><h2>Mức độ bám kế hoạch theo zone</h2></div><span class="asof" id="asOfText">Tại ngày —</span></div>
+        <div class="zone-cards" id="zoneCards"></div>
+      </article>
+      <article class="panel watchlist">
+        <div class="section-head"><div><span class="eyebrow">03 · DANH SÁCH CẦN CAN THIỆP</span><h2>Móng hụt kế hoạch / dự báo trễ</h2></div><span class="risk-count" id="riskCount">0 điểm</span></div>
+        <div id="riskList"></div>
+      </article>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="/cn82/app.js"></script>
+</body>
+</html>
